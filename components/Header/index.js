@@ -8,7 +8,7 @@ import data from "../../data/portfolio.json";
 
 const Header = ({ handleWorkScroll, handleAboutScroll, isBlog }) => {
   const router = useRouter();
-  const { theme, setTheme } = useTheme();
+  const { theme, resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
   const { name, showBlog, showResume } = data;
@@ -17,171 +17,108 @@ const Header = ({ handleWorkScroll, handleAboutScroll, isBlog }) => {
     setMounted(true);
   }, []);
 
+  const currentTheme = mounted ? resolvedTheme || theme : "light";
+  const isDark = currentTheme === "dark";
+
+  const toggleTheme = () => setTheme(isDark ? "light" : "dark");
+  const openCV = () => window.open("/cv.pdf", "_blank", "noopener,noreferrer");
+  const goTo = (path) => router.push(path);
+
+  // Same menu items for desktop and mobile
+  const navButtons = (
+    <>
+      {!isBlog ? (
+        <>
+          <Button onClick={handleWorkScroll}>Papers</Button>
+          <Button onClick={handleAboutScroll}>About</Button>
+        </>
+      ) : (
+        <Button onClick={() => goTo("/")}>Home</Button>
+      )}
+      {showBlog && <Button onClick={() => goTo("/blog")}>Blog</Button>}
+      {showResume && <Button onClick={openCV}>Resume</Button>}
+      <Button onClick={() => goTo("/contact")}>Get in touch</Button>
+    </>
+  );
+
+  const themeToggle =
+    mounted && data.darkMode ? (
+      <Button onClick={toggleTheme}>
+        <img
+          className="h-6"
+          alt="Toggle light and dark mode"
+          src={`/images/${isDark ? "moon.svg" : "sun.svg"}`}
+        />
+      </Button>
+    ) : null;
+
+  // Soft, slightly see-through background so content doesn't show through when scrolling
+  const headerStyle = {
+    backgroundColor: isDark ? "rgba(0,0,0,0.85)" : "rgba(255,255,255,0.85)",
+    backdropFilter: "blur(8px)",
+    WebkitBackdropFilter: "blur(8px)",
+  };
+
   return (
     <>
+      {/* Mobile header */}
       <Popover className="block tablet:hidden mt-5">
         {({ open }) => (
           <>
             <div className="flex items-center justify-between p-2 laptop:p-0">
               <h1
-                onClick={() => router.push("/")}
+                onClick={() => goTo("/")}
                 className="font-medium p-2 laptop:p-0 link"
               >
                 {name}.
               </h1>
 
               <div className="flex items-center">
-                {data.darkMode && (
-                  <Button
-                    onClick={() =>
-                      setTheme(theme === "dark" ? "light" : "dark")
-                    }
-                  >
-                    <img
-                      className="h-6"
-                      src={`/images/${
-                        theme === "dark" ? "moon.svg" : "sun.svg"
-                      }`}
-                    ></img>
-                  </Button>
-                )}
+                {themeToggle}
 
                 <Popover.Button>
                   <img
                     className="h-5"
+                    alt={open ? "Close menu" : "Open menu"}
                     src={`/images/${
                       !open
-                        ? theme === "dark"
+                        ? isDark
                           ? "menu-white.svg"
                           : "menu.svg"
-                        : theme === "light"
-                        ? "cancel.svg"
-                        : "cancel-white.svg"
+                        : isDark
+                        ? "cancel-white.svg"
+                        : "cancel.svg"
                     }`}
-                  ></img>
+                  />
                 </Popover.Button>
               </div>
             </div>
             <Popover.Panel
               className={`absolute right-0 z-10 w-11/12 p-4 ${
-                theme === "dark" ? "bg-slate-800" : "bg-white"
+                isDark ? "bg-slate-800" : "bg-white"
               } shadow-md rounded-md`}
             >
-              {!isBlog ? (
-                <div className="grid grid-cols-1">
-                  <Button onClick={handleWorkScroll}>Papers</Button>
-                  <Button onClick={handleAboutScroll}>About</Button>
-                  {showBlog && (
-                    <Button onClick={() => router.push("/blog")}>Blog</Button>
-                  )}
-                  {showResume && (
-                    <Button onClick={() => router.push("/resume")}>
-                      Resume
-                    </Button>
-                  )}
-
-                  <Button onClick={() => router.push("/collaborate")}>
-                    Contact
-                  </Button>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1">
-                  <Button onClick={() => router.push("/")} classes="first:ml-1">
-                    Home
-                  </Button>
-                  {showBlog && (
-                    <Button onClick={() => router.push("/blog")}>Blog</Button>
-                  )}
-                  {showResume && (
-                    <Button
-                      onClick={() => router.push("/resume")}
-                      classes="first:ml-1"
-                    >
-                      Resume
-                    </Button>
-                  )}
-
-                  <Button onClick={() => router.push("/collaborate")}>
-                    Contact
-                  </Button>
-                </div>
-              )}
+              <div className="grid grid-cols-1">{navButtons}</div>
             </Popover.Panel>
           </>
         )}
       </Popover>
+
+      {/* Desktop header: name and menu on the left, theme switch on the right */}
       <div
-        className={`mt-10 hidden flex-row items-center justify-between sticky ${
-          theme === "light" && "bg-white"
-        } dark:text-white top-0 z-10 tablet:flex`}
+        className="mt-10 hidden tablet:flex flex-row items-center justify-between sticky top-0 z-10 py-3 dark:text-white"
+        style={headerStyle}
       >
-        <h1
-          onClick={() => router.push("/")}
-          className="font-medium cursor-pointer mob:p-2 laptop:p-0"
-        >
-          {name}.
-        </h1>
-        {!isBlog ? (
-          <div className="flex">
-            <Button onClick={handleWorkScroll}>Papers</Button>
-            <Button onClick={handleAboutScroll}>About</Button>
-            {showBlog && (
-              <Button onClick={() => router.push("/blog")}>Blog</Button>
-            )}
-            {showResume && (
-              <Button
-                onClick={() => router.push("/resume")}
-                classes="first:ml-1"
-              >
-                Resume
-              </Button>
-            )}
-
-            <Button onClick={() => router.push("/collaborate")}>
-              Contact
-            </Button>
-            {mounted && theme && data.darkMode && (
-              <Button
-                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              >
-                <img
-                  className="h-6"
-                  src={`/images/${theme === "dark" ? "moon.svg" : "sun.svg"}`}
-                ></img>
-              </Button>
-            )}
-          </div>
-        ) : (
-          <div className="flex">
-            <Button onClick={() => router.push("/")}>Home</Button>
-            {showBlog && (
-              <Button onClick={() => router.push("/blog")}>Blog</Button>
-            )}
-            {showResume && (
-              <Button
-                onClick={() => router.push("/resume")}
-                classes="first:ml-1"
-              >
-                Resume
-              </Button>
-            )}
-
-            <Button onClick={() => router.push("/collaborate")}>
-              Contact
-            </Button>
-
-            {mounted && theme && data.darkMode && (
-              <Button
-                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              >
-                <img
-                  className="h-6"
-                  src={`/images/${theme === "dark" ? "moon.svg" : "sun.svg"}`}
-                ></img>
-              </Button>
-            )}
-          </div>
-        )}
+        <div className="flex items-center gap-4 laptop:gap-8">
+          <h1
+            onClick={() => goTo("/")}
+            className="font-medium cursor-pointer mob:p-2 laptop:p-0"
+          >
+            {name}.
+          </h1>
+          <nav className="flex">{navButtons}</nav>
+        </div>
+        {themeToggle}
       </div>
     </>
   );
