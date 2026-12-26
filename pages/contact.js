@@ -105,7 +105,7 @@ const Contact = () => {
             <h1 className="text-3xl font-bold">Get in touch.</h1>
             <p className="w-full laptop:w-4/5 text-xl mt-5 opacity-50">
               Questions about my research, ideas for a collaboration or
-              interest in a student project? Send me a message and I'll get
+              interest in a student project? Send me a message and I&apos;ll get
               back to you.
             </p>
 
@@ -113,7 +113,7 @@ const Contact = () => {
               <div className="mt-10">
                 <p className="text-2xl font-bold">Thank you!</p>
                 <p className="mt-2 text-lg opacity-75">
-                  Your message has been sent. I'll reply as soon as I can.
+                  Your message has been sent. I&apos;ll reply as soon as I can.
                 </p>
                 <button
                   type="button"
