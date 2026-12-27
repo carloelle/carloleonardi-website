@@ -86,7 +86,7 @@ const Contact = () => {
         <title>{`Get in touch – ${name}`}</title>
         <meta
           name="description"
-          content={`Send a message to ${name} about research, collaborations or student projects.`}
+          content={`Get in touch with ${name} about roles, startups, consulting or research collaborations.`}
         />
       </Head>
       {data.showCursor && <Cursor />}
@@ -104,9 +104,9 @@ const Contact = () => {
           >
             <h1 className="text-3xl font-bold">Get in touch.</h1>
             <p className="w-full laptop:w-4/5 text-xl mt-5 opacity-50">
-              Questions about my research, ideas for a collaboration or
-              interest in a student project? Send me a message and I&apos;ll get
-              back to you.
+              Whether you&apos;re hiring, building something new or exploring a
+              collaboration, I&apos;d be glad to hear from you. Tell me a little
+              about what you have in mind and I&apos;ll get back to you.
             </p>
 
             {status === "success" ? (
