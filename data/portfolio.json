@@ -14,7 +14,7 @@
     { "id": "3", "title": "LinkedIn", "link": "https://www.linkedin.com/in/cleonardi95/" },
     { "id": "4", "title": "Email", "link": "mailto:c.leonardi95@protonmail.com" }
   ],
-  "projects": [
+    "projects": [
     {
       "id": "1",
       "category": "methods",
@@ -37,11 +37,18 @@
       "url": "https://www.biorxiv.org/content/10.64898/2026.07.29.741565v1"
     },
     {
+      "id": "5",
+      "category": "methods",
+      "title": "SIGMMA",
+      "description": "Multiscale model aligning H&E histology with spatial transcriptomics, from single cells to tissue niches · co-first author",
+      "url": "https://arxiv.org/abs/2511.15464"
+    },
+    {
       "id": "4",
       "category": "biology",
       "title": "IL-1β+ macrophages in pancreatic cancer",
-      "description": "Caronni et al., Nature 2023 · principal bioinformatician (single-cell, spatial and bulk)",
-      "url": "https://www.nature.com/articles/s41586-023-06685-2"
+      "description": "Caronni et al., Nature 2023 · principal bioinformatician (single-cell, spatial and bulk), author",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/37914939/"
     }
   ],
   "services": [
