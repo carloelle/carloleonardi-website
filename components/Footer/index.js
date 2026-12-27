@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/router";
+import Link from "next/link";
 import Socials from "../Socials";
-import Button from "../Button";
 
 // Terminal-style animation: >>> print("Let's work together!")
 const PROMPT = ">>> ";
@@ -113,9 +112,23 @@ const TypingPrompt = () => {
   );
 };
 
-const Footer = ({ showContact = true }) => {
-  const router = useRouter();
+// Big, prominent call-to-action button
+const GetInTouchButton = () => (
+  <Link
+    href="/contact"
+    className="group inline-flex w-full tablet:w-auto items-center justify-center gap-3 px-8 py-5 tablet:px-12 tablet:py-6 rounded-full bg-blue-500 hover:bg-blue-600 text-white text-xl tablet:text-2xl laptop:text-3xl font-medium shadow-lg shadow-blue-500/30 hover:shadow-xl hover:shadow-blue-500/40 hover:-translate-y-1 transition-all duration-300"
+  >
+    Get in touch
+    <span
+      aria-hidden="true"
+      className="inline-block transition-transform duration-300 group-hover:translate-x-2"
+    >
+      →
+    </span>
+  </Link>
+);
 
+const Footer = ({ showContact = true }) => {
   return (
     <>
       <div className="mt-5 laptop:mt-40 p-2 laptop:p-0">
@@ -125,14 +138,12 @@ const Footer = ({ showContact = true }) => {
             <div className="mt-10">
               <TypingPrompt />
             </div>
-            <div className="mt-8">
-              <Button type="primary" onClick={() => router.push("/contact")}>
-                Get in touch
-              </Button>
+            <div className="mt-10 laptop:mt-12">
+              <GetInTouchButton />
             </div>
           </div>
         )}
-        <div className="mt-10">
+        <div className="mt-12">
           <Socials />
         </div>
       </div>
