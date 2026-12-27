@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Head from "next/head";
 import { useTheme } from "next-themes";
+import HCaptcha from "@hcaptcha/react-hcaptcha";
 import Cursor from "../components/Cursor";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
@@ -12,6 +13,8 @@ const { name } = data;
 
 // Web3Forms access key (public by design: it only routes messages to your inbox)
 const WEB3FORMS_ACCESS_KEY = "b4765921-ec71-43b8-a5d3-876d2978ad6f";
+// hCaptcha sitekey provided by Web3Forms for free plans
+const HCAPTCHA_SITEKEY = "50b2fe65-b00b-4b9e-ad62-3ba471098be2";
 
 const emptyForm = { subject: "", contact: "", message: "" };
 
@@ -20,8 +23,10 @@ const Contact = () => {
   const [mount, setMount] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [botcheck, setBotcheck] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState(null);
   const [status, setStatus] = useState("idle"); // idle | sending | success | error
   const [errorText, setErrorText] = useState("");
+  const captchaRef = useRef(null);
 
   useEffect(() => {
     setMount(true);
@@ -32,9 +37,19 @@ const Contact = () => {
   const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
 
+  const resetCaptcha = () => {
+    setCaptchaToken(null);
+    if (captchaRef.current) captchaRef.current.resetCaptcha();
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (botcheck) return; // hidden field filled in: almost certainly a bot
+    if (!captchaToken) {
+      setStatus("error");
+      setErrorText("Please confirm you are human by ticking the captcha.");
+      return;
+    }
 
     setStatus("sending");
     setErrorText("");
@@ -55,6 +70,7 @@ const Contact = () => {
           Message: form.message,
           ...(form.contact.includes("@") ? { replyto: form.contact } : {}),
           botcheck: false,
+          "h-captcha-response": captchaToken,
         }),
       });
       const result = await response.json();
@@ -71,6 +87,8 @@ const Contact = () => {
       setErrorText(
         "Couldn't reach the server. Please check your connection and try again."
       );
+    } finally {
+      resetCaptcha();
     }
   };
 
@@ -178,6 +196,21 @@ const Contact = () => {
                   />
                 </label>
 
+                {mount && (
+                  <div>
+                    <HCaptcha
+                      key={isDark ? "dark" : "light"}
+                      ref={captchaRef}
+                      sitekey={HCAPTCHA_SITEKEY}
+                      reCaptchaCompat={false}
+                      theme={isDark ? "dark" : "light"}
+                      onVerify={(token) => setCaptchaToken(token)}
+                      onExpire={() => setCaptchaToken(null)}
+                      onError={() => setCaptchaToken(null)}
+                    />
+                  </div>
+                )}
+
                 {status === "error" && (
                   <p className="text-red-500">
                     {errorText} You can also email me directly at{" "}
@@ -194,7 +227,7 @@ const Contact = () => {
                 <div>
                   <button
                     type="submit"
-                    disabled={status === "sending"}
+                    disabled={status === "sending" || !captchaToken}
                     className="px-6 py-3 rounded-lg bg-blue-500 text-white text-lg hover:opacity-80 transition-opacity disabled:opacity-50"
                   >
                     {status === "sending" ? "Sending…" : "Send"}
